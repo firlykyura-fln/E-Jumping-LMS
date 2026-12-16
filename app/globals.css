@@ -1,0 +1,678 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-size: 15px;
+  }
+
+  /* Tema gelap bernuansa Persona 4: kuning emas + hitam hangat (satu-satunya tema) */
+  :root {
+    color-scheme: dark;
+    --accent: 255 214 10;        /* kuning emas */
+    --accent-dark: 233 186 0;
+    --accent-ink: 255 214 10;
+    --accent2: 255 120 24;       /* oranye pendamping */
+    --bgmain: 11 10 7;
+    --panel: 20 18 12;
+    --panel2: 28 25 16;
+    --border1: 54 48 28;
+    --danger: 255 64 64;
+    --ink: 255 255 255;
+    --gray-100: 244 243 238;
+    --gray-200: 230 228 220;
+    --gray-300: 211 208 196;
+    --gray-400: 163 159 144;
+    --gray-500: 117 113 98;
+    --gray-600: 82 79 66;
+    --row-hover: rgba(255, 214, 10, 0.05);
+  }
+
+  ::selection {
+    background: rgb(var(--accent));
+    color: #000;
+  }
+
+  /* scrollbar tipis bernuansa kuning */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--accent) / 0.55) rgb(var(--bgmain));
+  }
+  *::-webkit-scrollbar { width: 9px; height: 9px; }
+  *::-webkit-scrollbar-track { background: rgb(var(--bgmain)); }
+  *::-webkit-scrollbar-thumb {
+    background: rgb(var(--accent) / 0.55);
+    border: 2px solid rgb(var(--bgmain));
+  }
+  *::-webkit-scrollbar-thumb:hover { background: rgb(var(--accent)); }
+
+  body {
+    background-color: rgb(var(--bgmain));
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+}
+
+@layer components {
+  /* ---------- Bentuk dasar: sudut miring ala menu Persona 4 ---------- */
+
+  /* jajar genjang (sisi kiri-kanan miring) tanpa memiringkan teksnya */
+  .p4-slant {
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  }
+
+  /* ---------- Kartu ---------- */
+  .lms-card {
+    @apply relative bg-panel border border-border1 rounded-md;
+    isolation: isolate; /* titik halftone di belakang isi kartu */
+    box-shadow: 4px 4px 0 0 rgb(var(--accent) / 0.07);
+  }
+
+  /* segitiga kuning kecil di pojok kanan atas */
+  .lms-card::after,
+  .lms-card-hl::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 0;
+    height: 0;
+    border-top: 14px solid rgb(var(--accent));
+    border-left: 14px solid transparent;
+    pointer-events: none;
+  }
+
+  /* panel utama berbingkai kuning (portal petugas, notifikasi, dll) */
+  .lms-card-hl {
+    @apply relative bg-panel rounded-md;
+    isolation: isolate;
+    border: 1px solid rgb(var(--accent));
+    box-shadow: 0 0 18px rgb(var(--accent) / 0.07), 4px 4px 0 0 rgb(var(--accent) / 0.2);
+  }
+
+  .lms-card-hl::after {
+    border-top-width: 20px;
+    border-left-width: 20px;
+  }
+
+  /* titik halftone samar di pojok kanan bawah */
+  .lms-card::before,
+  .lms-card-hl::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 110px;
+    height: 80px;
+    background-image: radial-gradient(rgb(var(--accent) / 0.16) 1.2px, transparent 1.7px);
+    background-size: 9px 9px;
+    -webkit-mask-image: linear-gradient(to top left, #000, transparent 75%);
+    mask-image: linear-gradient(to top left, #000, transparent 75%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* ---------- Judul ---------- */
+  .lms-page-title {
+    @apply flex items-center gap-3 text-ink font-display font-black italic uppercase text-base tracking-wide;
+  }
+
+  .lms-page-title::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 24px;
+    margin-right: 6px;
+    background: rgb(var(--accent));
+    box-shadow: 8px 0 0 0 rgb(var(--accent2));
+    transform: skewX(-14deg);
+  }
+
+  .lms-panel-title {
+    @apply flex items-center gap-2 text-ink font-display font-black italic uppercase text-sm tracking-wide;
+  }
+
+  .lms-panel-title::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 1rem;
+    margin-right: 5px;
+    background-color: rgb(var(--accent));
+    box-shadow: 5px 0 0 0 rgb(var(--accent2));
+    transform: skewX(-12deg);
+  }
+
+  /* Bar judul halaman (Topbar) */
+  .lms-topbar {
+    position: relative;
+    border-bottom: 1px solid rgb(var(--border1));
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgb(var(--accent) / 0.035) 0 2px,
+      transparent 2px 12px
+    );
+  }
+
+  .lms-topbar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 150px;
+    height: 3px;
+    background: linear-gradient(90deg, rgb(var(--accent)) 0 80%, rgb(var(--accent2)) 80% 100%);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  }
+
+  .lms-back {
+    @apply inline-flex items-center gap-2 border border-border1 bg-panel2 text-gray-200
+      hover:border-accent hover:text-accent text-[11px] font-bold uppercase tracking-wide
+      px-3 py-2 rounded-sm transition-colors;
+  }
+
+  /* ---------- Form ---------- */
+  .lms-input {
+    @apply w-full bg-transparent border-0 border-b-2 border-accent/60 focus:border-accent
+      text-gray-100 placeholder-gray-500 py-2.5 px-1 outline-none text-sm transition-colors;
+  }
+
+  .lms-label {
+    @apply block text-[11px] uppercase tracking-wider text-accent font-bold italic mb-2.5;
+  }
+
+  .lms-select {
+    @apply w-full bg-panel2 border-0 border-b-2 border-accent/60 focus:border-accent
+      text-gray-100 py-2.5 px-1 outline-none text-sm rounded-none;
+  }
+
+  /* ---------- Tombol ---------- */
+  .btn-accent,
+  .btn-danger-solid,
+  .btn-accent-solid-sm {
+    @apply font-black uppercase italic text-xs tracking-wide transition-all;
+    clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+    border-radius: 0;
+  }
+
+  .btn-accent {
+    @apply bg-accent hover:bg-accent-dark text-black px-8 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-accent-solid-sm {
+    @apply bg-accent text-black px-6 py-2 hover:bg-accent-dark;
+  }
+
+  .btn-danger-solid {
+    @apply bg-danger text-white px-6 py-2 hover:opacity-90;
+  }
+
+  /* clip-path memotong outline biasa, jadi fokus keyboard memakai bayangan di dalam */
+  .btn-accent:focus-visible,
+  .btn-danger-solid:focus-visible,
+  .btn-accent-solid-sm:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 3px rgb(0 0 0 / 0.85);
+  }
+
+  .btn-accent:hover:not(:disabled),
+  .btn-danger-solid:hover:not(:disabled),
+  .btn-accent-solid-sm:hover:not(:disabled) {
+    transform: translateX(2px);
+  }
+
+  .btn-outline-danger {
+    @apply border-2 border-danger text-danger hover:bg-danger hover:text-white font-black italic uppercase
+      text-xs tracking-wide px-6 py-2.5 rounded-sm transition-colors;
+  }
+
+  /* ---------- Tabel ---------- */
+  .lms-table {
+    @apply w-full text-sm text-left border-collapse;
+  }
+
+  .lms-table thead th {
+    @apply text-accent uppercase text-[11px] tracking-wider font-black italic pb-4 px-2;
+    border-bottom: 2px solid rgb(var(--accent) / 0.35);
+  }
+
+  .lms-table tbody td {
+    @apply py-4 px-2 border-b border-border1/60 text-gray-300;
+  }
+
+  .lms-table tbody tr {
+    transition: background-color 0.15s, box-shadow 0.15s;
+  }
+
+  .lms-table tbody tr:hover {
+    background-color: var(--row-hover);
+    box-shadow: inset 3px 0 0 0 rgb(var(--accent));
+  }
+
+  /* ---------- Sidebar ---------- */
+  .lms-sidebar {
+    @apply bg-panel border-r border-border1;
+    background-image:
+      linear-gradient(to bottom, transparent 55%, rgb(var(--panel)) 100%),
+      repeating-linear-gradient(-45deg, rgb(var(--accent) / 0.04) 0 2px, transparent 2px 14px);
+    box-shadow: 4px 0 0 0 rgb(var(--accent) / 0.06);
+  }
+
+  /* foto profil berbentuk belah ketupat berbingkai kuning */
+  .lms-avatar {
+    width: 84px;
+    height: 84px;
+    padding: 3px;
+    background: rgb(var(--accent));
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  }
+
+  .lms-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: rgb(var(--panel2));
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  }
+
+  .lms-role-badge {
+    @apply bg-accent text-black font-black italic uppercase text-[10px] tracking-widest px-4 py-0.5;
+    clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  }
+
+  .sidebar-link {
+    @apply relative flex items-center gap-3 pl-6 pr-4 py-3.5 text-xs font-bold uppercase tracking-wide
+      text-gray-400 border-l-4 border-transparent;
+    margin-right: 14px;
+    transition: color 0.15s, background-color 0.15s, padding-left 0.15s, border-color 0.15s;
+  }
+
+  .sidebar-link:hover {
+    @apply text-accent;
+    background-color: rgb(var(--accent) / 0.07);
+    border-left-color: rgb(var(--accent) / 0.6);
+    padding-left: 1.7rem;
+  }
+
+  /* menu aktif: blok kuning miring, teks hitam tebal miring */
+  .sidebar-link-active,
+  .sidebar-link-active:hover {
+    @apply bg-accent text-black italic font-black;
+    border-left-color: rgb(var(--accent2));
+    clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+    background-color: rgb(var(--accent));
+    padding-left: 1.5rem;
+  }
+
+  /* ---------- Banner sambutan ---------- */
+  .lms-hero {
+    position: relative;
+    overflow: hidden;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgb(0 0 0 / 0.07) 0 3px,
+      transparent 3px 14px
+    );
+    clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
+    border-radius: 0 !important;
+  }
+
+  /* ---------- Latar halaman: titik halftone samar di pojok kanan atas ---------- */
+  .lms-shell {
+    background-color: rgb(var(--bgmain));
+    background-image:
+      radial-gradient(ellipse 55% 45% at 100% 0%, transparent 0%, rgb(var(--bgmain)) 100%),
+      radial-gradient(rgb(var(--accent) / 0.13) 1.2px, transparent 1.7px);
+    background-size: 100% 100%, 16px 16px;
+    background-attachment: fixed, fixed;
+  }
+}
+
+
+/* ================= Halaman login bergaya Persona ================= */
+
+
+.login-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(-45deg, rgb(var(--accent) / 0.05) 0 2px, transparent 2px 16px);
+}
+
+/* dua garis diagonal kuning di antara hero dan form */
+.login-seam {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 0 55%,
+    rgb(var(--accent)) 55% 56.2%,
+    transparent 56.2% 57.6%,
+    rgb(var(--accent2)) 57.6% 58%,
+    transparent 58% 100%
+  );
+  opacity: 0.55;
+}
+
+/* scanline layar TV (gelap) */
+.login-scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0 2px,
+    rgba(0, 0, 0, 0.22) 2px 3px
+  );
+  animation: login-flicker 5s steps(1) infinite;
+}
+
+
+@keyframes login-flicker {
+  0%, 100% { opacity: 1; }
+  47% { opacity: 1; }
+  48% { opacity: 0.7; }
+  50% { opacity: 1; }
+  93% { opacity: 0.85; }
+  94% { opacity: 1; }
+}
+
+.login-tv {
+  border: 3px solid rgb(var(--accent));
+  border-radius: 10px;
+  background: rgb(var(--panel));
+  box-shadow: 6px 6px 0 0 rgb(var(--accent) / 0.85);
+  overflow: hidden;
+}
+
+.login-tv-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgb(var(--accent));
+  color: #000;
+}
+
+.login-tv-bar span {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #000;
+}
+
+.login-tv-bar b {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+}
+
+.login-tv-screen {
+  padding: 14px 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgb(var(--accent-ink));
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 2px,
+    rgb(var(--accent) / 0.07) 2px 3px
+  );
+}
+
+.login-tv-screen p + p { margin-top: 6px; }
+
+.login-caret {
+  display: inline-block;
+  width: 8px;
+  height: 13px;
+  margin-left: 3px;
+  vertical-align: -2px;
+  background: rgb(var(--accent-ink));
+  animation: login-blink 1s steps(1) infinite;
+}
+
+@keyframes login-blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+.login-input {
+  width: 100%;
+  background: rgb(var(--panel2));
+  border: 2px solid rgb(var(--border1));
+  color: rgb(var(--gray-100));
+  padding: 0.7rem 0.8rem;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.login-input::placeholder { color: rgb(var(--gray-500)); }
+
+.login-input:focus {
+  border-color: rgb(var(--accent));
+  box-shadow: 4px 4px 0 0 rgb(var(--accent) / 0.9);
+}
+
+.login-btn {
+  display: block;
+  width: 100%;
+  background: rgb(var(--accent));
+  color: #000;
+  border: 2px solid #000;
+  transform: skewX(-12deg);
+  transition: transform 0.15s, background-color 0.15s;
+  cursor: pointer;
+}
+
+.login-btn:hover:not(:disabled) {
+  background: rgb(var(--accent-dark));
+  transform: skewX(-12deg) translateX(5px);
+}
+
+.login-btn:focus-visible {
+  outline: 3px solid rgb(var(--ink));
+  outline-offset: 3px;
+}
+
+.login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.login-btn-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transform: skewX(12deg);
+  padding: 0.8rem 1rem;
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.85rem;
+}
+
+.login-marquee {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  height: 38px;
+  overflow: hidden;
+  background: rgb(var(--accent));
+  color: #000;
+  border-top: 2px solid #000;
+  display: flex;
+  align-items: center;
+}
+
+.login-marquee-track {
+  display: flex;
+  white-space: nowrap;
+  animation: login-marquee 60s linear infinite;
+  font-size: 12px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.12em;
+}
+
+@keyframes login-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.login-rise { animation: login-rise 0.5s ease-out both; }
+
+@keyframes login-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-scan,
+  .login-caret,
+  .login-marquee-track,
+  .login-rise { animation: none; }
+}
+
+/* ================= Portal petugas (Kurikulum & Kepala Sekolah) ================= */
+
+.lms-search {
+  width: 100%;
+  background-color: rgb(var(--panel2));
+  border: 1px solid rgb(var(--border1));
+  border-radius: 0.125rem;
+  padding: 0.6rem 0.75rem 0.6rem 2.25rem;
+  font-size: 0.8rem;
+  color: rgb(var(--gray-100));
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.lms-search::placeholder { color: rgb(var(--gray-500)); }
+.lms-search:focus { border-color: rgb(var(--accent)); }
+
+/* Kotak role di halaman login */
+.login-role {
+  display: inline-flex;
+  align-items: stretch;
+  border: 2px solid rgb(var(--accent) / 0.75);
+  background: rgb(var(--panel));
+  transform: skewX(-10deg);
+  box-shadow: 3px 3px 0 0 rgb(var(--accent) / 0.25);
+  animation: login-fade 0.5s ease-out both;
+}
+
+@keyframes login-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.login-role-no {
+  display: flex;
+  align-items: center;
+  padding: 0 7px;
+  background: rgb(var(--accent));
+  color: #000;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+.login-role-name {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  color: rgb(var(--accent-ink));
+  font-size: 11px;
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.login-role-no,
+.login-role-name { transform: skewX(10deg); }
+
+/* ================= Landing page ================= */
+
+html { scroll-behavior: smooth; }
+[id] { scroll-margin-top: 5rem; }
+
+.landing-marquee {
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  background: rgb(var(--accent));
+  color: #000;
+  border-block: 2px solid #000;
+}
+
+.landing-card {
+  background: rgb(var(--panel));
+  border: 1px solid rgb(var(--border1));
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.landing-card:hover {
+  transform: translate(-3px, -3px);
+  border-color: rgb(var(--accent));
+  box-shadow: 6px 6px 0 0 rgb(var(--accent) / 0.85);
+}
+
+.landing-faq {
+  background: rgb(var(--panel));
+  border: 1px solid rgb(var(--border1));
+}
+
+.landing-faq[open] { border-color: rgb(var(--accent)); }
+
+.landing-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgb(var(--ink));
+}
+
+.landing-faq summary::-webkit-details-marker { display: none; }
+.landing-faq summary:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: -2px; }
+
+.landing-faq-plus {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.landing-faq-plus::before,
+.landing-faq-plus::after {
+  content: "";
+  position: absolute;
+  background: rgb(var(--accent));
+  transition: transform 0.2s ease;
+}
+
+.landing-faq-plus::before { left: 0; right: 0; top: 6px; height: 2px; }
+.landing-faq-plus::after { top: 0; bottom: 0; left: 6px; width: 2px; }
+.landing-faq[open] .landing-faq-plus::after { transform: scaleY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .landing-card,
+  .landing-faq-plus::before,
+  .landing-faq-plus::after { transition: none; }
+  .landing-card:hover { transform: none; }
+}
